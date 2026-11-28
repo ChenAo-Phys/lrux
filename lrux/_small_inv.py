@@ -294,7 +294,10 @@ def _load_tile(a_refs, kind, n, N, skew):
     jb = lax.broadcasted_iota(jnp.int32, (N, N), 1)
     if N == n:
         return _ld(a_refs, (pl.ds(0, N), pl.ds(0, N)))
-    M = _mld(a_refs, (pl.ds(0, N), pl.ds(0, N)), (ib < n) & (jb < n))
+    # the tile overhangs the (n, n) block: a masked load through index arrays, the
+    # same pointers as pl.ds(0, N) (jax >= 0.12 rejects a slice that is statically
+    # out of bounds at trace time, masked or not)
+    M = _mld(a_refs, (ib, jb), (ib < n) & (jb < n))
     if skew:
         even = ((ib - n) & 1) == 0
         upper = (ib >= n) & (jb == ib + 1) & even
