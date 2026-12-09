@@ -136,7 +136,7 @@ The main functions of lrux include `det_lru`, `det_lru_delayed`, `pf_lru`, and `
 - `jit` and `vmap` compatibility
 - float32, float64, complex64, and complex128 matrices (the dtypes supported by fermix)
 
-The determinants and [pfaffians](https://en.wikipedia.org/wiki/Pfaffian) inside lrux are computed by [fermix](https://github.com/ChenAo-Phys/fermix), which also provides the full `det`, `slogdet`, `pf`, and `slogpf` functions. When the updated inverse is requested, the ratio and the inverse of the small update matrix are computed together: from the explicit polynomial for the smallest ranks, and by one fused Pallas kernel per batch on GPU for ranks up to 32. lrux additionally provides `skew_eye` for the skew-symmetric identity matrix used in pfaffian updates.
+The determinants and [pfaffians](https://en.wikipedia.org/wiki/Pfaffian) inside lrux are computed by [fermix](https://github.com/ChenAo-Phys/fermix), which also provides the full `det`, `slogdet`, `pf`, and `slogpf` functions. When the updated inverse is requested, the ratio and the inverse of the small update matrix are computed together from one factorization, by fermix's `return_inv=True`. lrux additionally provides `skew_eye` for the skew-symmetric identity matrix used in pfaffian updates.
 
 ---
 

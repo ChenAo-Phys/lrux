@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lrux"
-version = "0.2.1"
+version = "0.2.2"
 description = "Fast low-rank updates (LRU) of matrix determinants and pfaffians in JAX"
 authors = [
     { name = "Ao Chen", email = "chenao.phys@gmail.com" },
@@ -13,7 +13,7 @@ authors = [
 requires-python = ">=3.11"
 dependencies = [
     "jax>=0.7.1",
-    "fermix>=0.1.0",
+    "fermix>=0.2.0",
 ]
 
 [project.optional-dependencies]

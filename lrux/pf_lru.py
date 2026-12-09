@@ -3,7 +3,7 @@ from jax import Array
 from jax.typing import DTypeLike
 import jax
 import jax.numpy as jnp
-from ._small_inv import pf_inv, pf_value
+from fermix import pf
 from .det_lru import _LowRankVecInput, _standardize_uv, _update_ab
 
 
@@ -212,10 +212,10 @@ def pf_lru(
     R = J + uT_Ainv_u
 
     if return_update and k != 2:
-        # pfaffian and R^{-1} together (one fused kernel on GPU)
-        pfR, Rinv = pf_inv(R)
+        # pfaffian and R^{-1} from one factorization
+        pfR, Rinv = pf(R, return_inv=True)
     else:
-        pfR, Rinv = pf_value(R), None
+        pfR, Rinv = pf(R), None
     k_half = k // 2
     ratio = jnp.where((k_half * (k_half - 1) // 2) % 2 == 0, pfR, -pfR)
 
@@ -342,10 +342,10 @@ def _get_delayed_output(
     R += jnp.einsum("tjk,tkl,tml->jm", uT_a, Rinv, uT_a)
 
     if return_update and k != 2:
-        # pfaffian and R^{-1} together (one fused kernel on GPU)
-        pfR, new_Rinv = pf_inv(R)
+        # pfaffian and R^{-1} from one factorization
+        pfR, new_Rinv = pf(R, return_inv=True)
     else:
-        pfR, new_Rinv = pf_value(R), None
+        pfR, new_Rinv = pf(R), None
     k_half = k // 2
     ratio = jnp.where((k_half * (k_half - 1) // 2) % 2 == 0, pfR, -pfR)
 

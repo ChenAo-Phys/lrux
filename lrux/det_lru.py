@@ -4,7 +4,7 @@ from jax.typing import DTypeLike
 import jax
 import jax.numpy as jnp
 import numpy as np
-from ._small_inv import det_inv, det_value
+from fermix import det
 
 # Concrete element types of ``jax.typing.ArrayLike``. ``isinstance`` against the
 # ``ArrayLike`` union itself is unreliable: on Python <3.12 it reduces to a
@@ -100,7 +100,7 @@ def _det_lru_no_update(
     Ainv: Array, u: Tuple[Array, Array], v: Tuple[Array, Array]
 ) -> Array:
     R = _get_R(Ainv, u, v)
-    ratio = det_value(R)
+    ratio = det(R)
     return ratio
 
 
@@ -119,8 +119,8 @@ def _det_lru_update(
     uT_Ainv_v = jnp.block([[xu_Ainv_ev, xu_Ainv_xv], [eu_Ainv_ev, eu_Ainv_xv]])
     I = jnp.eye(uT_Ainv_v.shape[0], dtype=Ainv.dtype)
     R = I + uT_Ainv_v
-    # ratio and R^{-1} from one factorization (one fused kernel on GPU)
-    ratio, Rinv = det_inv(R)
+    # ratio and R^{-1} from one factorization
+    ratio, Rinv = det(R, return_inv=True)
 
     uT_Ainv = jnp.concatenate((xu_Ainv, eu_Ainv), axis=0)
     Rinv_uT_Ainv = Rinv @ uT_Ainv
@@ -494,7 +494,7 @@ def _det_lru_delayed_no_update(
     vT_b = jnp.concatenate((evT_b, xvT_b), axis=1)
 
     R -= jnp.einsum("tkl,tml->km", uT_a, vT_b)
-    ratio = det_value(R)
+    ratio = det(R)
     return ratio
 
 
@@ -528,7 +528,7 @@ def _det_lru_delayed_update(
     evT_b = b[:, v[1], :]
     vT_b = jnp.concatenate((evT_b, xvT_b), axis=1)
     R = R0 - jnp.einsum("tkl,tml->km", uT_a, vT_b)
-    ratio, Rinv = det_inv(R)
+    ratio, Rinv = det(R, return_inv=True)
 
     a0 = jnp.concatenate((Ainv_ev, Ainv_xv), axis=1)
     new_a = a0 - jnp.einsum("tnk,tlk->nl", a, vT_b)

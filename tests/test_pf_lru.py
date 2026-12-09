@@ -174,8 +174,8 @@ def test_grad(k, dtype):
 @pytest.mark.parametrize("k", [8, 10])
 @pytest.mark.parametrize("dtype", [jnp.float64, jnp.complex128])
 def test_delayed_large_rank(k, dtype):
-    """Delayed updates of rank k > 6, where the ratio and R^-1 come from pf_inv's
-    kernel (GPU) or fermix.pf + LU path: ratios against the direct pfaffians and the
+    """Delayed updates of rank k > 6, where the ratio and R^-1 come from
+    fermix.pf(return_inv=True): ratios against the direct pfaffians and the
     merged inverse against the direct inverse."""
     n = 16
     max_delay = 3
